@@ -354,7 +354,7 @@ function welcome(){
     $('wxs').textContent='≈ '+(w>0?w+(w===1?' week':' weeks')+' left':'less than a week left')+(m>0?' · '+t[0]:'')}
   ex.onchange=function(){ls('app_exam_v1',ex.value||null);exTxt()};exTxt();
 }
-$('wgo').onclick=function(){var w=$('wl');w.className='out';setTimeout(function(){w.style.display='none'},220);setTimeout(showTP,300)};
+$('wgo').onclick=function(){var w=$('wl');w.className='out';setTimeout(function(){w.style.display='none';go(0)},220);setTimeout(showTP,300)};
 welcome();
 var SU={},fsW=null,fsNat=false,fsWL=null;
 function sU(id,val,anim){var u=SU[id]||(SU[id]={e:$(id),v:null,tm:0}),e=u.e,old=u.v,tp=e.children[0],bt=e.children[1],fp,fq;
