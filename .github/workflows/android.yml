@@ -37,6 +37,18 @@ jobs:
           done
       - name: Sync Capacitor
         run: npx cap sync android
+      - name: Set Android compatibility for Redmi 6A
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("android/variables.gradle")
+          s = p.read_text()
+          s, n = re.subn(r'minSdkVersion\\s*=\\s*\\d+', 'minSdkVersion = 23', s, count=1)
+          if n != 1:
+              raise SystemExit("Could not set Android minSdkVersion")
+          p.write_text(s)
+          PY
       - name: Enable Android vibration permission
         run: |
           python3 - <<'PY'
@@ -56,6 +68,23 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Restore stable debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: study-app-debug-keystore-v1
+      - name: Create stable debug signing key if missing
+        run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore ~/.android/debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -72,6 +101,6 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Syllabus-Tracker-APK
+          name: Redmi-6A-Study-App-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
